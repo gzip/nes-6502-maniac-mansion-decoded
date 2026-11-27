@@ -22,6 +22,8 @@ IF "%1" == "clean" (
   DEL src\puzzle\model_room.ips 2>NUL
   DEL src\puzzle\chainsaw.ips 2>NUL
   DEL src\puzzle\stairs.ips 2>NUL
+  DEL src\puzzle\gas_can.ips 2>NUL
+  DEL src\puzzle\boards.ips 2>NUL
   DEL %PATCH_NAME% 2>NUL
   DEL %PATCH_PUZZLE_NAME% 2>NUL
   DEL %PATCH_FULL_NAME% 2>NUL
@@ -111,12 +113,14 @@ IF "%1" NEQ "base" (
   %SNARFBLASM% portraits.asm
   %SNARFBLASM% title_screen.asm
   %SNARFBLASM% char_select.asm
+  %SNARFBLASM% cutlery.asm
   CD "%BUILD_DIR%"
 
   ECHO Patching in optionals...
   %FLIPS% src\patches\optional\fridge.ips %OUT_ROM%
   %FLIPS% src\patches\optional\portraits.ips %OUT_ROM%
   %FLIPS% src\patches\optional\char_select.ips %OUT_ROM%
+  %FLIPS% src\patches\optional\cutlery.ips %OUT_ROM%
   %FLIPS% src\patches\optional\under_house_enhanced.ips %OUT_ROM%
 
   IF "%1" == "title" (
@@ -135,13 +139,16 @@ IF "%1" == "puzzle" (
   %SNARFBLASM% model_room.asm
   %SNARFBLASM% chainsaw.asm
   %SNARFBLASM% stairs.asm
+  %SNARFBLASM% gas_can.asm
+  %SNARFBLASM% boards.asm
   CD "%BUILD_DIR%"
 
   ECHO Building patch with puzzle...
-  %FLIPS% src\puzzle\puzzle_base.ips %OUT_ROM%
   %FLIPS% src\puzzle\model_room.ips %OUT_ROM%
   %FLIPS% src\puzzle\chainsaw.ips %OUT_ROM%
   %FLIPS% src\puzzle\stairs.ips %OUT_ROM%
+  %FLIPS% src\puzzle\gas_can.ips %OUT_ROM%
+  %FLIPS% src\puzzle\boards.ips %OUT_ROM%
 
   %FLIPS% -c --bps %MM_ROM% %OUT_ROM% %PATCH_PUZZLE_NAME%
 ) ELSE (

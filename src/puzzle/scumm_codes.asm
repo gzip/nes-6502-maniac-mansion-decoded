@@ -33,6 +33,7 @@ ACTOR_FRONT   = %110
 ACTOR_BACK    = %111
 
 SET_STATE_08        = $07
+GET_OBJECT_OWNER    = $10
 CLEAR_STATE_02      = $17
 JUMP                = $18
 START_SOUND         = $1C
@@ -48,6 +49,7 @@ IF_EQ               = $48
 IF_STATE_08         = $4F
 PICK_UP             = $50
 SET_STATE_02        = $57
+DO_SENTENCE         = $79
 PUT_ACTOR           = $81
 FACE_ACTOR          = $89
 PUT_ACTOR_AT_OBJECT = $8E
@@ -58,7 +60,8 @@ END_CUTSCENE        = $C0
 PICKUP_OBJECT       = $D0
 ACTOR_SAY           = $D8
 
-VAR_ACTIVE_OBJECT1  = $09
-VAR_ACTIVE_OBJECT2  = $0A
 VAR_NO_ONE          = $00
 VAR_EGO             = $00
+VAR_RESULT          = $01
+VAR_ACTIVE_OBJECT1  = $09
+VAR_ACTIVE_OBJECT2  = $0A

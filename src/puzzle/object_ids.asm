@@ -2,7 +2,7 @@
 OBJ_CHAINSAW_ID         = $005E
 OBJ_TOOLS_ID            = $0098
 OBJ_BOARDS_ID           = $00DF ; was id of hatch which changed to $01D3
-OBJ_GASTANK_ID          = $00E2
+OBJ_GASCAN_ID           = $00E2
 OBJ_BOARDED_WINDOW_ID   = $0197
 OBJ_SIGN_ID             = $01BF
 OBJ_ROTTED_STAIRS_ID    = $01D4

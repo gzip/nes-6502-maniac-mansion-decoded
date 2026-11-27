@@ -1,8 +1,22 @@
 .include scumm_codes.asm
 .include object_ids.asm
 
+; kitchen ($16CF8) priority shuffle: swap obj[3] (blood) <-> obj[16] (chainsaw)
+; leaves obj[2]/obj[18] untouched so optional/cutlery can apply in either order
+.PATCH 05:AD0A ; 16D1A (img[3] -> chainsaw $03E8 -> $170E0)
+  .data $E8, $03
+
+.PATCH 05:AD24 ; 16D34 (img[16] -> blood $0404)
+  .data $04, $04
+
+.PATCH 05:AD32 ; 16D42 (obj[3] -> object_chainsaw $00C8 -> $16DC0)
+  .data $C8, $00
+
+.PATCH 05:AD4C ; 16D5C (obj[16] -> blood $0A68)
+  .data $68, $0A
+
 .PATCH 05:ADB0 ; 16DC0
-; object Rotted Stairs
+; object chainsaw
 object_chainsaw:
                ; size in bytes of object
 .data end_object_chainsaw - object_chainsaw
@@ -36,11 +50,11 @@ chainsaw_get:
 chainsaw_use:
 .data IF_NOT_STATE_08, <(OBJ_CHAINSAW_ID), (endif_chainsaw_notstate08 - if_chainsaw_notstate08)
 if_chainsaw_notstate08:
-  .data IF_EQ, VAR_ACTIVE_OBJECT2, OBJ_GASTANK_ID, (endif_gastank - if_gastank)
+  .data IF_EQ, VAR_ACTIVE_OBJECT2, OBJ_GASCAN_ID, (endif_gastank - if_gastank)
   if_gastank:
     .data SET_STATE_08|$80, <OBJ_CHAINSAW_ID
     .data ACTOR_SAY, "I finally found some gas!", NEW_LINE, "the tank is full now.", END_STRING
-    .data SET_OWNER_OF, OBJ_GASTANK_ID, VAR_NO_ONE
+    .data SET_OWNER_OF, OBJ_GASCAN_ID, VAR_NO_ONE
     .data END_SCRIPT
   endif_gastank:
   .data IF_EQ, VAR_EGO, ACTOR_SYD, (endif_syd - if_syd)
@@ -85,3 +99,16 @@ endif_boarded_window:
 .data END_SCRIPT
 
 end_object_chainsaw:
+
+; kitchen object image data for chainsaw (2x4 tiles)
+; RLE nametable replacement + attribute byte triggered by pickup
+.PATCH 05:B0D0 ; 170E0
+  .data $82, $68, $6B ; row 0
+  .data $82, $01, $68 ; row 1
+  .data $82, $77, $77 ; row 2
+  .data $82, $01, $01 ; row 3
+  .data $55           ; attribute data
+
+; clear out original chainsaw object ($1746A..$174BC)
+.PATCH 05:B45A ; 1746A
+  .dsb $53, $FF
