@@ -2,10 +2,11 @@
 SETLOCAL
 SET BUILD_DIR=%~DP0
 SET VERSION=1_6
-SET BASE_ROM=Maniac Mansion (USA)
-SET MM_ROM="%BASE_ROM%.nes"
-SET OUT_NAME=%BASE_ROM% Decoded
+SET BASE_NAME=Maniac Mansion (USA)
+SET MM_ROM="%BASE_NAME%.nes"
+SET OUT_NAME=%BASE_NAME% Decoded
 SET OUT_ROM="%OUT_NAME%.nes"
+SET PATCH_ROM="%BASE_NAME% Patched.nes"
 SET PATCH_NAME="%OUT_NAME% Base v%VERSION%.bps"
 SET PATCH_PUZZLE_NAME="%OUT_NAME% with Puzzle v%VERSION%.bps"
 SET PATCH_FULL_NAME="%OUT_NAME% with Optionals v%VERSION%.bps"
@@ -28,6 +29,7 @@ IF "%1" == "clean" (
   DEL %PATCH_PUZZLE_NAME% 2>NUL
   DEL %PATCH_FULL_NAME% 2>NUL
   DEL %OUT_ROM% 2>NUL
+  DEL %PATCH_ROM% 2>NUL
   DEL %PACKAGE_NAME% 2>NUL
   EXIT /B
 )
@@ -38,6 +40,14 @@ IF NOT EXIST %MM_ROM% (
   EXIT /B
 )
 
+ECHO Verifying ROM checksum...
+certutil -hashfile %MM_ROM% SHA1 | findstr /i /x "7317d1f1096b57f6ab8f3001bcdd35665c291b1a" >NUL
+IF ERRORLEVEL 1 (
+  ECHO Unexpected ROM hash for %MM_ROM%.
+  ECHO Expected SHA-1: 7317d1f1096b57f6ab8f3001bcdd35665c291b1a
+  EXIT /B 1
+)
+
 IF "%1" == "patches" (
   WHERE /Q node
   IF NOT ERRORLEVEL 1 (
@@ -46,12 +56,6 @@ IF "%1" == "patches" (
     ECHO Node executable not found, unable to generate the patches, exiting...
   )
   EXIT /B
-)
-
-WHERE /Q git
-IF NOT ERRORLEVEL 1 (
-  ECHO Checking out clean roms...
-  git checkout %MM_ROM%
 )
 
 ECHO Building decoded patches...
@@ -68,23 +72,20 @@ CD src
 CD ..
 
 ECHO Patching in decoded changes...
-%FLIPS% src\clear_data.ips %MM_ROM%
-%FLIPS% src\decompress.ips %MM_ROM%
-%FLIPS% src\remap_table.ips %MM_ROM%
-%FLIPS% src\layout_metadata.ips %MM_ROM%
-%FLIPS% src\decompressed_layouts.ips %MM_ROM%
-%FLIPS% src\patches\maniac_mousedriver.ips %MM_ROM%
-%FLIPS% src\patches\hide_keypad.ips %MM_ROM%
-%FLIPS% src\patches\hide_pennant.ips %MM_ROM%
+COPY /Y %MM_ROM% %PATCH_ROM% >NUL
+%FLIPS% src\clear_data.ips %PATCH_ROM%
+%FLIPS% src\decompress.ips %PATCH_ROM%
+%FLIPS% src\remap_table.ips %PATCH_ROM%
+%FLIPS% src\layout_metadata.ips %PATCH_ROM%
+%FLIPS% src\decompressed_layouts.ips %PATCH_ROM%
+%FLIPS% src\patches\maniac_mousedriver.ips %PATCH_ROM%
+%FLIPS% src\patches\hide_keypad.ips %PATCH_ROM%
+%FLIPS% src\patches\hide_pennant.ips %PATCH_ROM%
 
 ECHO Expanding rom...
-%DD% if=%MM_ROM% of=%OUT_ROM%
-%DD% if=%MM_ROM% bs=16 skip=1 of=%OUT_ROM% seek=16385
-
-WHERE /Q git
-IF NOT ERRORLEVEL 1 (
-  git checkout %MM_ROM%
-)
+%DD% if=%PATCH_ROM% of=%OUT_ROM%
+%DD% if=%PATCH_ROM% bs=16 skip=1 of=%OUT_ROM% seek=16385
+DEL %PATCH_ROM%
 
 ECHO Clearing banks...
 %FLIPS% src\clear_banks.ips %OUT_ROM%
